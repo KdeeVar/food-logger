@@ -43,7 +43,7 @@ const FoodLogApp = () => {
 
     const [editingEntry, setEditingEntry] = useState<string | null>(null);
     const [editCalories, setEditCalories] = useState('');
-    const API_KEY = import.meta.env.VITE_USDA_API_KEY;
+    const USDA_API_KEY = import.meta.env.VITE_USDA_API_KEY;
 
     // LocalStorage wrapper
     const storage = {
@@ -119,16 +119,14 @@ const FoodLogApp = () => {
 
         // PRODUCTION: Use real USDA FoodData Central API
         try {
-            const API_KEY = import.meta.env.VITE_USDA_API_KEY;
-
-            if (!API_KEY) {
+            if (!USDA_API_KEY) {
                 console.error('USDA API key not found. Please add VITE_USDA_API_KEY to your .env file');
                 setIsSearching(false);
                 return;
             }
 
             const response = await fetch(
-                `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(query)}&pageSize=10&api_key=${API_KEY}`
+                `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(query)}&pageSize=10&api_key=${USDA_API_KEY}`
             );
 
             if (!response.ok) {
