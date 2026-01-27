@@ -37,6 +37,7 @@ const FoodLogApp = () => {
     const [unit, setUnit] = useState('grams');
     const [editingEntry, setEditingEntry] = useState<string | null>(null);
     const [editCalories, setEditCalories] = useState('');
+    const API_KEY = import.meta.env.VITE_USDA_API_KEY;
 
     // LocalStorage wrapper
     const storage = {
@@ -102,18 +103,12 @@ const FoodLogApp = () => {
 
     // REPLACE THIS FUNCTION WITH REAL USDA API CALL
     const searchFood = async (query: string) => {
-        if (query.length < 2) {
-            setSearchResults([]);
-            return;
-        }
-
         setIsSearching(true);
 
-        /*
+
         // PRODUCTION: Use real USDA FoodData Central API
         try {
-          const API_KEY = 'YOUR_API_KEY_HERE'; // Get free key at: https://fdc.nal.usda.gov/api-key-signup.html
-          const response = await fetch(
+            const response = await fetch(
             `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(query)}&pageSize=10&api_key=${API_KEY}`
           );
           const data = await response.json();
@@ -141,10 +136,10 @@ const FoodLogApp = () => {
         } finally {
           setIsSearching(false);
         }
-        */
+
 
         // DEVELOPMENT: Mock data for testing
-        const mockResults: FoodSearchResult[] = [
+        /*const mockResults: FoodSearchResult[] = [
             { fdcId: 1, description: `${query} - Chicken Breast, grilled`, calories: 165, protein: 31, carbs: 0, fat: 3.6 },
             { fdcId: 2, description: `${query} - Brown Rice, cooked`, calories: 112, protein: 2.6, carbs: 24, fat: 0.9 },
             { fdcId: 3, description: `${query} - Broccoli, steamed`, calories: 34, protein: 2.8, carbs: 7, fat: 0.4 },
@@ -158,7 +153,7 @@ const FoodLogApp = () => {
         setTimeout(() => {
             setSearchResults(mockResults);
             setIsSearching(false);
-        }, 300);
+        }, 300);*/
     };
 
     useEffect(() => {
