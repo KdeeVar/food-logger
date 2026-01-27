@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Calendar, Search, Plus, Trash2, Edit2, Check, X, User, LogOut } from 'lucide-react';
 
 interface FoodEntry {
