@@ -249,7 +249,7 @@ const FoodLogApp = () => {
 
     const saveEditedCalories = (id: string) => {
         const updatedEntries = entries.map(e =>
-            e.id === id ? { ...e, calories: parseInt(editCalories) || e.calories } : e
+            e.id === id ? {...e, calories: parseInt(editCalories) || e.calories} : e
         );
         saveEntries(updatedEntries);
         setEditingEntry(null);
@@ -287,17 +287,18 @@ const FoodLogApp = () => {
     // Login Screen
     if (!isLoggedIn) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-green-100 via-emerald-50 to-teal-100 flex items-center justify-center p-4">
-                <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full border-2 border-green-400">
+            <div
+                className="min-h-screen bg-gradient-to-br from-stone-200 via-amber-50 to-emerald-100 flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full border border-stone-300">
                     <div className="text-center mb-8">
                         <div className="text-6xl mb-4">🥗</div>
-                        <h1 className="text-3xl font-bold text-green-800 mb-2">Food Log</h1>
-                        <p className="text-gray-600">Track your daily nutrition</p>
+                        <h1 className="text-3xl font-bold text-stone-800 mb-2">Food Log</h1>
+                        <p className="text-stone-600">Track your daily nutrition</p>
                     </div>
 
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-sm font-bold text-stone-700 mb-2">
                                 Enter your name:
                             </label>
                             <input
@@ -306,14 +307,14 @@ const FoodLogApp = () => {
                                 onChange={(e) => setInputUsername(e.target.value)}
                                 onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
                                 placeholder="Your name..."
-                                className="w-full px-4 py-3 border-2 border-green-300 rounded-xl focus:outline-none focus:border-green-500 text-lg"
+                                className="w-full px-4 py-3 border border-stone-300 rounded-xl focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-lg"
                             />
                         </div>
 
                         <button
                             onClick={handleLogin}
                             disabled={!inputUsername.trim()}
-                            className="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl hover:from-emerald-600 hover:to-teal-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Start Logging
                         </button>
@@ -326,37 +327,37 @@ const FoodLogApp = () => {
     const dailyTotals = getDailyTotals();
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-green-100 via-emerald-50 to-teal-100 p-4">
+        <div className="min-h-screen bg-gradient-to-br from-stone-200 via-amber-50 to-emerald-100 p-4">
             <div className="max-w-6xl mx-auto">
                 {/* Header */}
-                <div className="bg-white rounded-2xl shadow-lg p-6 mb-6 border-2 border-green-400">
+                <div className="bg-white rounded-2xl shadow-lg p-6 mb-6 border border-stone-300">
                     <div className="flex justify-between items-center flex-wrap gap-4">
                         <div className="flex items-center gap-3">
-                            <div className="bg-green-600 text-white p-3 rounded-full">
-                                <User className="w-6 h-6" />
+                            <div className="bg-emerald-700 text-white p-3 rounded-full">
+                                <User className="w-6 h-6"/>
                             </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-green-800">Food Log</h1>
-                                <p className="text-gray-600">{username}</p>
+                                <h1 className="text-2xl font-bold text-stone-800">Food Log</h1>
+                                <p className="text-stone-600">{username}</p>
                             </div>
                         </div>
 
                         <div className="flex items-center gap-4">
                             <div className="flex items-center gap-2">
-                                <Calendar className="w-5 h-5 text-green-600" />
+                                <Calendar className="w-5 h-5 text-emerald-700"/>
                                 <input
                                     type="date"
                                     value={selectedDate}
                                     onChange={(e) => setSelectedDate(e.target.value)}
-                                    className="px-4 py-2 border-2 border-green-300 rounded-lg focus:outline-none focus:border-green-500"
+                                    className="px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
                                 />
                             </div>
 
                             <button
                                 onClick={handleLogout}
-                                className="flex items-center gap-2 px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition font-semibold"
+                                className="flex items-center gap-2 px-4 py-2 bg-red-50 text-red-800 rounded-lg hover:bg-red-100 transition font-semibold border border-red-200"
                             >
-                                <LogOut className="w-4 h-4" />
+                                <LogOut className="w-4 h-4"/>
                                 Logout
                             </button>
                         </div>
@@ -364,32 +365,35 @@ const FoodLogApp = () => {
                 </div>
 
                 {/* Daily Summary */}
-                <div className="bg-white rounded-2xl shadow-lg p-6 mb-6 border-2 border-green-400">
-                    <h2 className="text-xl font-bold text-green-800 mb-4">Daily Totals</h2>
+                <div className="bg-white rounded-2xl shadow-lg p-6 mb-6 border border-stone-300">
+                    <h2 className="text-xl font-bold text-stone-800 mb-4">Daily Totals</h2>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div className="bg-gradient-to-br from-orange-100 to-orange-200 p-4 rounded-xl border-2 border-orange-300">
-                            <p className="text-sm font-semibold text-orange-800">Calories</p>
-                            <p className="text-3xl font-bold text-orange-900">{dailyTotals.calories}</p>
+                        <div
+                            className="bg-gradient-to-br from-amber-100 to-amber-200 p-4 rounded-xl border border-amber-300">
+                            <p className="text-sm font-semibold text-amber-900">Calories</p>
+                            <p className="text-3xl font-bold text-amber-950">{dailyTotals.calories}</p>
                         </div>
-                        <div className="bg-gradient-to-br from-blue-100 to-blue-200 p-4 rounded-xl border-2 border-blue-300">
-                            <p className="text-sm font-semibold text-blue-800">Protein</p>
-                            <p className="text-3xl font-bold text-blue-900">{dailyTotals.protein}g</p>
+                        <div className="bg-gradient-to-br from-sky-100 to-sky-200 p-4 rounded-xl border border-sky-300">
+                            <p className="text-sm font-semibold text-sky-900">Protein</p>
+                            <p className="text-3xl font-bold text-sky-950">{dailyTotals.protein}g</p>
                         </div>
-                        <div className="bg-gradient-to-br from-yellow-100 to-yellow-200 p-4 rounded-xl border-2 border-yellow-300">
-                            <p className="text-sm font-semibold text-yellow-800">Carbs</p>
-                            <p className="text-3xl font-bold text-yellow-900">{dailyTotals.carbs}g</p>
+                        <div
+                            className="bg-gradient-to-br from-yellow-100 to-yellow-200 p-4 rounded-xl border border-yellow-300">
+                            <p className="text-sm font-semibold text-yellow-900">Carbs</p>
+                            <p className="text-3xl font-bold text-yellow-950">{dailyTotals.carbs}g</p>
                         </div>
-                        <div className="bg-gradient-to-br from-purple-100 to-purple-200 p-4 rounded-xl border-2 border-purple-300">
-                            <p className="text-sm font-semibold text-purple-800">Fat</p>
-                            <p className="text-3xl font-bold text-purple-900">{dailyTotals.fat}g</p>
+                        <div
+                            className="bg-gradient-to-br from-rose-100 to-rose-200 p-4 rounded-xl border border-rose-300">
+                            <p className="text-sm font-semibold text-rose-900">Fat</p>
+                            <p className="text-3xl font-bold text-rose-950">{dailyTotals.fat}g</p>
                         </div>
                     </div>
                 </div>
 
                 {/* Add Food Form */}
-                <div className="bg-white rounded-2xl shadow-lg p-6 mb-6 border-2 border-green-400">
-                    <h2 className="text-xl font-bold text-green-800 mb-4 flex items-center gap-2">
-                        <Plus className="w-6 h-6" />
+                <div className="bg-white rounded-2xl shadow-lg p-6 mb-6 border border-stone-300">
+                    <h2 className="text-xl font-bold text-stone-800 mb-4 flex items-center gap-2">
+                        <Plus className="w-6 h-6 text-emerald-700"/>
                         Add Food
                     </h2>
 
@@ -402,8 +406,8 @@ const FoodLogApp = () => {
                                     onClick={() => setSelectedMeal(meal)}
                                     className={`px-4 py-2 rounded-lg font-semibold capitalize transition ${
                                         selectedMeal === meal
-                                            ? 'bg-green-600 text-white'
-                                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                            ? 'bg-emerald-700 text-white shadow-md'
+                                            : 'bg-stone-100 text-stone-700 hover:bg-stone-200 border border-stone-300'
                                     }`}
                                 >
                                     {meal}
@@ -411,38 +415,40 @@ const FoodLogApp = () => {
                             ))}
                         </div>
 
-                        {/* UPDATED: Search or Selected Food */}
                         {!selectedFood ? (
                             // Search Food
                             <div className="relative">
                                 <div className="relative">
-                                    <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+                                    <Search className="absolute left-3 top-3 w-5 h-5 text-stone-400"/>
                                     <input
                                         type="text"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                         placeholder="Search for food..."
-                                        className="w-full pl-10 pr-4 py-3 border-2 border-green-300 rounded-lg focus:outline-none focus:border-green-500"
+                                        className="w-full pl-10 pr-4 py-3 border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
                                     />
                                 </div>
 
                                 {isSearching && (
-                                    <div className="absolute z-10 w-full mt-2 bg-white border-2 border-green-300 rounded-lg shadow-xl p-4 text-center">
-                                        <p className="text-gray-600">Searching...</p>
+                                    <div
+                                        className="absolute z-10 w-full mt-2 bg-white border border-stone-300 rounded-lg shadow-xl p-4 text-center">
+                                        <p className="text-stone-600">Searching...</p>
                                     </div>
                                 )}
 
                                 {searchResults.length > 0 && !isSearching && (
-                                    <div className="absolute z-10 w-full mt-2 bg-white border-2 border-green-300 rounded-lg shadow-xl max-h-64 overflow-y-auto">
+                                    <div
+                                        className="absolute z-10 w-full mt-2 bg-white border border-stone-300 rounded-lg shadow-xl max-h-64 overflow-y-auto">
                                         {searchResults.map((food) => (
                                             <div
                                                 key={food.fdcId}
                                                 onClick={() => handleSelectFood(food)}
-                                                className="p-3 hover:bg-green-50 cursor-pointer border-b last:border-b-0"
+                                                className="p-3 hover:bg-emerald-50 cursor-pointer border-b border-stone-200 last:border-b-0"
                                             >
-                                                <p className="font-semibold text-gray-800">{food.description}</p>
-                                                <p className="text-sm text-gray-600">
-                                                    Per {food.servingSize}g ({food.servingUnit}): {food.calories} cal | {food.protein}g protein | {food.carbs}g carbs | {food.fat}g fat
+                                                <p className="font-semibold text-stone-800">{food.description}</p>
+                                                <p className="text-sm text-stone-600">
+                                                    Per {food.servingSize}g ({food.servingUnit}): {food.calories} cal
+                                                    | {food.protein}g protein | {food.carbs}g carbs | {food.fat}g fat
                                                 </p>
                                             </div>
                                         ))}
@@ -450,26 +456,29 @@ const FoodLogApp = () => {
                                 )}
                             </div>
                         ) : (
-                            // NEW: Selected Food - Amount Entry
-                            <div className="bg-green-50 border-2 border-green-300 rounded-lg p-4">
+                            // Selected Food - Amount Entry
+                            <div className="bg-emerald-50 border border-emerald-300 rounded-lg p-4">
                                 <div className="flex justify-between items-start mb-4">
                                     <div className="flex-1">
-                                        <h3 className="font-bold text-gray-800">{selectedFood.description}</h3>
-                                        <p className="text-sm text-gray-600">
-                                            Per {selectedFood.servingSize}g ({selectedFood.servingUnit}): {selectedFood.calories} cal | {selectedFood.protein}g protein | {selectedFood.carbs}g carbs | {selectedFood.fat}g fat
+                                        <h3 className="font-bold text-stone-800">{selectedFood.description}</h3>
+                                        <p className="text-sm text-stone-600">
+                                            Per {selectedFood.servingSize}g
+                                            ({selectedFood.servingUnit}): {selectedFood.calories} cal
+                                            | {selectedFood.protein}g protein | {selectedFood.carbs}g carbs
+                                            | {selectedFood.fat}g fat
                                         </p>
                                     </div>
                                     <button
                                         onClick={handleCancelSelection}
-                                        className="text-red-600 hover:text-red-800 p-1"
+                                        className="text-red-700 hover:text-red-900 p-1"
                                     >
-                                        <X className="w-5 h-5" />
+                                        <X className="w-5 h-5"/>
                                     </button>
                                 </div>
 
                                 <div className="flex gap-4 items-end">
                                     <div className="flex-1">
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                        <label className="block text-sm font-semibold text-stone-700 mb-2">
                                             Number of servings
                                         </label>
                                         <input
@@ -479,22 +488,23 @@ const FoodLogApp = () => {
                                             value={amount}
                                             onChange={(e) => setAmount(e.target.value)}
                                             placeholder="1"
-                                            className="w-full px-4 py-2 border-2 border-green-300 rounded-lg focus:outline-none focus:border-green-500"
+                                            className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
                                         />
                                     </div>
                                     <div className="flex-1">
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                        <label className="block text-sm font-semibold text-stone-700 mb-2">
                                             Unit
                                         </label>
-                                        <div className="px-4 py-2 bg-gray-100 border-2 border-gray-300 rounded-lg text-gray-700">
+                                        <div
+                                            className="px-4 py-2 bg-stone-100 border border-stone-300 rounded-lg text-stone-700">
                                             {selectedFood.servingUnit} ({selectedFood.servingSize}g)
                                         </div>
                                     </div>
                                     <button
                                         onClick={addFoodEntry}
-                                        className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold flex items-center gap-2"
+                                        className="px-6 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-600 transition font-semibold flex items-center gap-2 shadow-md"
                                     >
-                                        <Plus className="w-5 h-5" />
+                                        <Plus className="w-5 h-5"/>
                                         Add to {selectedMeal}
                                     </button>
                                 </div>
@@ -511,20 +521,22 @@ const FoodLogApp = () => {
                     if (mealEntries.length === 0) return null;
 
                     return (
-                        <div key={meal} className="bg-white rounded-2xl shadow-lg p-6 mb-6 border-2 border-green-400">
+                        <div key={meal} className="bg-white rounded-2xl shadow-lg p-6 mb-6 border border-stone-300">
                             <div className="flex justify-between items-center mb-4">
-                                <h2 className="text-xl font-bold text-green-800 capitalize">{meal}</h2>
-                                <div className="text-sm text-gray-600 font-semibold">
-                                    {mealTotals.calories} cal | {mealTotals.protein}g protein | {mealTotals.carbs}g carbs | {mealTotals.fat}g fat
+                                <h2 className="text-xl font-bold text-stone-800 capitalize">{meal}</h2>
+                                <div className="text-sm text-stone-600 font-semibold">
+                                    {mealTotals.calories} cal | {mealTotals.protein}g protein | {mealTotals.carbs}g
+                                    carbs | {mealTotals.fat}g fat
                                 </div>
                             </div>
 
                             <div className="space-y-2">
                                 {mealEntries.map((entry) => (
-                                    <div key={entry.id} className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
+                                    <div key={entry.id}
+                                         className="flex items-center justify-between p-4 bg-stone-50 rounded-lg border border-stone-200">
                                         <div className="flex-1">
-                                            <p className="font-semibold text-gray-800">{entry.foodName}</p>
-                                            <p className="text-sm text-gray-600">
+                                            <p className="font-semibold text-stone-800">{entry.foodName}</p>
+                                            <p className="text-sm text-stone-600">
                                                 {entry.amount} {entry.unit} ({entry.amount * entry.servingSize}g)
                                             </p>
                                         </div>
@@ -536,34 +548,36 @@ const FoodLogApp = () => {
                                                         type="number"
                                                         value={editCalories}
                                                         onChange={(e) => setEditCalories(e.target.value)}
-                                                        className="w-20 px-2 py-1 border-2 border-green-300 rounded"
+                                                        className="w-20 px-2 py-1 border border-stone-300 rounded focus:outline-none focus:border-emerald-600"
                                                     />
-                                                    <button onClick={() => saveEditedCalories(entry.id)} className="text-green-600 hover:text-green-800">
-                                                        <Check className="w-5 h-5" />
+                                                    <button onClick={() => saveEditedCalories(entry.id)}
+                                                            className="text-emerald-700 hover:text-emerald-900">
+                                                        <Check className="w-5 h-5"/>
                                                     </button>
-                                                    <button onClick={cancelEdit} className="text-red-600 hover:text-red-800">
-                                                        <X className="w-5 h-5" />
+                                                    <button onClick={cancelEdit}
+                                                            className="text-red-700 hover:text-red-900">
+                                                        <X className="w-5 h-5"/>
                                                     </button>
                                                 </div>
                                             ) : (
                                                 <>
                                                     <div className="text-right">
-                                                        <p className="font-bold text-orange-700">{entry.calories} cal</p>
-                                                        <p className="text-sm text-gray-600">
+                                                        <p className="font-bold text-amber-900">{entry.calories} cal</p>
+                                                        <p className="text-sm text-stone-600">
                                                             P: {entry.protein}g | C: {entry.carbs}g | F: {entry.fat}g
                                                         </p>
                                                     </div>
                                                     <button
                                                         onClick={() => startEditCalories(entry)}
-                                                        className="text-blue-600 hover:text-blue-800 p-2"
+                                                        className="text-sky-700 hover:text-sky-900 p-2"
                                                     >
-                                                        <Edit2 className="w-5 h-5" />
+                                                        <Edit2 className="w-5 h-5"/>
                                                     </button>
                                                     <button
                                                         onClick={() => deleteEntry(entry.id)}
-                                                        className="text-red-600 hover:text-red-800 p-2"
+                                                        className="text-red-700 hover:text-red-900 p-2"
                                                     >
-                                                        <Trash2 className="w-5 h-5" />
+                                                        <Trash2 className="w-5 h-5"/>
                                                     </button>
                                                 </>
                                             )}
@@ -576,15 +590,14 @@ const FoodLogApp = () => {
                 })}
 
                 {entries.length === 0 && (
-                    <div className="bg-white rounded-2xl shadow-lg p-12 text-center border-2 border-green-400">
+                    <div className="bg-white rounded-2xl shadow-lg p-12 text-center border border-stone-300">
                         <div className="text-6xl mb-4">🍽️</div>
-                        <h3 className="text-xl font-bold text-gray-700 mb-2">No entries yet</h3>
-                        <p className="text-gray-500">Start by searching and adding your first meal!</p>
+                        <h3 className="text-xl font-bold text-stone-700 mb-2">No entries yet</h3>
+                        <p className="text-stone-500">Start by searching and adding your first meal!</p>
                     </div>
                 )}
             </div>
         </div>
     );
-};
-
+}
 export default FoodLogApp;
