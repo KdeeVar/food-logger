@@ -7,6 +7,7 @@ interface FoodEntry {
     meal: 'breakfast' | 'lunch' | 'dinner' | 'snack';
     amount: number;
     unit: string;
+    servingSize: number; // Base serving size from API
     calories: number;
     protein: number;
     carbs: number;
@@ -17,6 +18,8 @@ interface FoodEntry {
 interface FoodSearchResult {
     fdcId: number;
     description: string;
+    servingSize: number;  // NEW: Default serving size
+    servingUnit: string;  // NEW: Default serving unit
     calories: number;
     protein: number;
     carbs: number;
@@ -33,8 +36,11 @@ const FoodLogApp = () => {
     const [searchResults, setSearchResults] = useState<FoodSearchResult[]>([]);
     const [isSearching, setIsSearching] = useState(false);
     const [selectedMeal, setSelectedMeal] = useState<'breakfast' | 'lunch' | 'dinner' | 'snack'>('breakfast');
-    const [amount, setAmount] = useState('');
-    const [unit, setUnit] = useState('grams');
+
+    // NEW: State for adding food after selection
+    const [selectedFood, setSelectedFood] = useState<FoodSearchResult | null>(null);
+    const [amount, setAmount] = useState('1');
+
     const [editingEntry, setEditingEntry] = useState<string | null>(null);
     const [editCalories, setEditCalories] = useState('');
     const API_KEY = import.meta.env.VITE_USDA_API_KEY;
@@ -103,57 +109,69 @@ const FoodLogApp = () => {
 
     // REPLACE THIS FUNCTION WITH REAL USDA API CALL
     const searchFood = async (query: string) => {
+        if (query.length < 2) {
+            setSearchResults([]);
+            return;
+        }
+
         setIsSearching(true);
 
 
         // PRODUCTION: Use real USDA FoodData Central API
         try {
+            const API_KEY = import.meta.env.VITE_USDA_API_KEY;
+
+            if (!API_KEY) {
+                console.error('USDA API key not found. Please add VITE_USDA_API_KEY to your .env file');
+                setIsSearching(false);
+                return;
+            }
+
             const response = await fetch(
-            `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(query)}&pageSize=10&api_key=${API_KEY}`
-          );
-          const data = await response.json();
+                `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(query)}&pageSize=10&api_key=${API_KEY}`
+            );
 
-          const results: FoodSearchResult[] = data.foods.map((food: any) => {
-            const nutrients = food.foodNutrients || [];
-            const getNutrient = (nutrientId: number) => {
-              const nutrient = nutrients.find((n: any) => n.nutrientId === nutrientId);
-              return nutrient ? nutrient.value : 0;
-            };
+            if (!response.ok) {
+                throw new Error(`API request failed: ${response.status}`);
+            }
 
-            return {
-              fdcId: food.fdcId,
-              description: food.description,
-              calories: getNutrient(1008), // Energy
-              protein: getNutrient(1003),  // Protein
-              carbs: getNutrient(1005),    // Carbohydrate
-              fat: getNutrient(1004),      // Total lipid (fat)
-            };
-          });
+            const data = await response.json();
 
-          setSearchResults(results);
+            const results: FoodSearchResult[] = data.foods.map((food: any) => {
+                const nutrients = food.foodNutrients || [];
+                const getNutrient = (nutrientId: number) => {
+                    const nutrient = nutrients.find((n: any) => n.nutrientId === nutrientId);
+                    return nutrient ? nutrient.value : 0;
+                };
+
+                // Get serving size and unit from food portions
+                let servingSize = 100; // Default to 100g
+                let servingUnit = 'g';
+
+                if (food.foodPortions && food.foodPortions.length > 0) {
+                    const portion = food.foodPortions[0];
+                    servingSize = portion.gramWeight || 100;
+                    servingUnit = portion.modifier || 'serving';
+                }
+
+                return {
+                    fdcId: food.fdcId,
+                    description: food.description,
+                    servingSize,
+                    servingUnit,
+                    calories: getNutrient(1008), // Energy (kcal)
+                    protein: getNutrient(1003),  // Protein
+                    carbs: getNutrient(1005),    // Carbohydrate
+                    fat: getNutrient(1004),      // Total lipid (fat)
+                };
+            });
+
+            setSearchResults(results);
         } catch (error) {
-          console.error('Error fetching food data:', error);
+            console.error('Error fetching food data:', error);
         } finally {
-          setIsSearching(false);
-        }
-
-
-        // DEVELOPMENT: Mock data for testing
-        /*const mockResults: FoodSearchResult[] = [
-            { fdcId: 1, description: `${query} - Chicken Breast, grilled`, calories: 165, protein: 31, carbs: 0, fat: 3.6 },
-            { fdcId: 2, description: `${query} - Brown Rice, cooked`, calories: 112, protein: 2.6, carbs: 24, fat: 0.9 },
-            { fdcId: 3, description: `${query} - Broccoli, steamed`, calories: 34, protein: 2.8, carbs: 7, fat: 0.4 },
-            { fdcId: 4, description: `${query} - Banana, medium`, calories: 89, protein: 1.1, carbs: 23, fat: 0.3 },
-            { fdcId: 5, description: `${query} - Salmon, Atlantic`, calories: 208, protein: 20, carbs: 0, fat: 13 },
-            { fdcId: 6, description: `${query} - Sweet Potato, baked`, calories: 90, protein: 2, carbs: 21, fat: 0.2 },
-            { fdcId: 7, description: `${query} - Greek Yogurt, plain`, calories: 59, protein: 10, carbs: 3.6, fat: 0.4 },
-            { fdcId: 8, description: `${query} - Almonds, raw`, calories: 579, protein: 21, carbs: 22, fat: 50 },
-        ];
-
-        setTimeout(() => {
-            setSearchResults(mockResults);
             setIsSearching(false);
-        }, 300);*/
+        }
     };
 
     useEffect(() => {
@@ -168,26 +186,46 @@ const FoodLogApp = () => {
         return () => clearTimeout(timer);
     }, [searchQuery]);
 
-    const addFoodEntry = (food: FoodSearchResult) => {
+    // NEW: Handle food selection
+    const handleSelectFood = (food: FoodSearchResult) => {
+        setSelectedFood(food);
+        setAmount('1'); // Default to 1 serving
+        setSearchResults([]);
+        setSearchQuery('');
+    };
+
+    // NEW: Cancel food selection
+    const handleCancelSelection = () => {
+        setSelectedFood(null);
+        setAmount('1');
+    };
+
+    // UPDATED: Add food entry with simplified calculation
+    const addFoodEntry = () => {
+        if (!selectedFood) return;
+
         if (!amount || parseFloat(amount) <= 0) {
             alert('Please enter a valid amount');
             return;
         }
 
         const amountNum = parseFloat(amount);
-        const servingSize = 100; // Base nutrition is per 100g
-        const multiplier = amountNum / servingSize;
+
+        // Calculate nutrition based on servings
+        // API provides nutrition per 100g, so we need to calculate based on serving size
+        const multiplier = (selectedFood.servingSize * amountNum) / 100;
 
         const newEntry: FoodEntry = {
             id: Date.now().toString(),
-            foodName: food.description,
+            foodName: selectedFood.description,
             meal: selectedMeal,
             amount: amountNum,
-            unit,
-            calories: Math.round(food.calories * multiplier),
-            protein: Math.round(food.protein * multiplier * 10) / 10,
-            carbs: Math.round(food.carbs * multiplier * 10) / 10,
-            fat: Math.round(food.fat * multiplier * 10) / 10,
+            unit: selectedFood.servingUnit,
+            servingSize: selectedFood.servingSize,
+            calories: Math.round(selectedFood.calories * multiplier),
+            protein: Math.round(selectedFood.protein * multiplier * 10) / 10,
+            carbs: Math.round(selectedFood.carbs * multiplier * 10) / 10,
+            fat: Math.round(selectedFood.fat * multiplier * 10) / 10,
             timestamp: new Date().toISOString(),
         };
 
@@ -195,9 +233,8 @@ const FoodLogApp = () => {
         saveEntries(updatedEntries);
 
         // Reset form
-        setSearchQuery('');
-        setAmount('');
-        setSearchResults([]);
+        setSelectedFood(null);
+        setAmount('1');
     };
 
     const deleteEntry = (id: string) => {
@@ -374,73 +411,95 @@ const FoodLogApp = () => {
                             ))}
                         </div>
 
-                        {/* Search Food */}
-                        <div className="relative">
+                        {/* UPDATED: Search or Selected Food */}
+                        {!selectedFood ? (
+                            // Search Food
                             <div className="relative">
-                                <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-                                <input
-                                    type="text"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Search for food..."
-                                    className="w-full pl-10 pr-4 py-3 border-2 border-green-300 rounded-lg focus:outline-none focus:border-green-500"
-                                />
-                            </div>
-
-                            {searchResults.length > 0 && (
-                                <div className="absolute z-10 w-full mt-2 bg-white border-2 border-green-300 rounded-lg shadow-xl max-h-64 overflow-y-auto">
-                                    {searchResults.map((food) => (
-                                        <div
-                                            key={food.fdcId}
-                                            className="p-3 hover:bg-green-50 cursor-pointer border-b last:border-b-0"
-                                        >
-                                            <div className="flex justify-between items-start">
-                                                <div className="flex-1">
-                                                    <p className="font-semibold text-gray-800">{food.description}</p>
-                                                    <p className="text-sm text-gray-600">
-                                                        {food.calories} cal | {food.protein}g protein | {food.carbs}g carbs | {food.fat}g fat (per 100g)
-                                                    </p>
-                                                </div>
-                                                <button
-                                                    onClick={() => addFoodEntry(food)}
-                                                    className="ml-4 px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 transition text-sm font-semibold"
-                                                >
-                                                    Add
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ))}
+                                <div className="relative">
+                                    <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+                                    <input
+                                        type="text"
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                        placeholder="Search for food..."
+                                        className="w-full pl-10 pr-4 py-3 border-2 border-green-300 rounded-lg focus:outline-none focus:border-green-500"
+                                    />
                                 </div>
-                            )}
-                        </div>
 
-                        {/* Amount & Unit */}
-                        <div className="flex gap-4">
-                            <div className="flex-1">
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Amount</label>
-                                <input
-                                    type="number"
-                                    value={amount}
-                                    onChange={(e) => setAmount(e.target.value)}
-                                    placeholder="100"
-                                    className="w-full px-4 py-2 border-2 border-green-300 rounded-lg focus:outline-none focus:border-green-500"
-                                />
+                                {isSearching && (
+                                    <div className="absolute z-10 w-full mt-2 bg-white border-2 border-green-300 rounded-lg shadow-xl p-4 text-center">
+                                        <p className="text-gray-600">Searching...</p>
+                                    </div>
+                                )}
+
+                                {searchResults.length > 0 && !isSearching && (
+                                    <div className="absolute z-10 w-full mt-2 bg-white border-2 border-green-300 rounded-lg shadow-xl max-h-64 overflow-y-auto">
+                                        {searchResults.map((food) => (
+                                            <div
+                                                key={food.fdcId}
+                                                onClick={() => handleSelectFood(food)}
+                                                className="p-3 hover:bg-green-50 cursor-pointer border-b last:border-b-0"
+                                            >
+                                                <p className="font-semibold text-gray-800">{food.description}</p>
+                                                <p className="text-sm text-gray-600">
+                                                    Per {food.servingSize}g ({food.servingUnit}): {food.calories} cal | {food.protein}g protein | {food.carbs}g carbs | {food.fat}g fat
+                                                </p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
-                            <div className="flex-1">
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Unit</label>
-                                <select
-                                    value={unit}
-                                    onChange={(e) => setUnit(e.target.value)}
-                                    className="w-full px-4 py-2 border-2 border-green-300 rounded-lg focus:outline-none focus:border-green-500"
-                                >
-                                    <option value="grams">Grams (g)</option>
-                                    <option value="ml">Milliliters (ml)</option>
-                                    <option value="cups">Cups</option>
-                                    <option value="tbsp">Tablespoons</option>
-                                    <option value="tsp">Teaspoons</option>
-                                </select>
+                        ) : (
+                            // NEW: Selected Food - Amount Entry
+                            <div className="bg-green-50 border-2 border-green-300 rounded-lg p-4">
+                                <div className="flex justify-between items-start mb-4">
+                                    <div className="flex-1">
+                                        <h3 className="font-bold text-gray-800">{selectedFood.description}</h3>
+                                        <p className="text-sm text-gray-600">
+                                            Per {selectedFood.servingSize}g ({selectedFood.servingUnit}): {selectedFood.calories} cal | {selectedFood.protein}g protein | {selectedFood.carbs}g carbs | {selectedFood.fat}g fat
+                                        </p>
+                                    </div>
+                                    <button
+                                        onClick={handleCancelSelection}
+                                        className="text-red-600 hover:text-red-800 p-1"
+                                    >
+                                        <X className="w-5 h-5" />
+                                    </button>
+                                </div>
+
+                                <div className="flex gap-4 items-end">
+                                    <div className="flex-1">
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                            Number of servings
+                                        </label>
+                                        <input
+                                            type="number"
+                                            step="0.1"
+                                            min="0.1"
+                                            value={amount}
+                                            onChange={(e) => setAmount(e.target.value)}
+                                            placeholder="1"
+                                            className="w-full px-4 py-2 border-2 border-green-300 rounded-lg focus:outline-none focus:border-green-500"
+                                        />
+                                    </div>
+                                    <div className="flex-1">
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                            Unit
+                                        </label>
+                                        <div className="px-4 py-2 bg-gray-100 border-2 border-gray-300 rounded-lg text-gray-700">
+                                            {selectedFood.servingUnit} ({selectedFood.servingSize}g)
+                                        </div>
+                                    </div>
+                                    <button
+                                        onClick={addFoodEntry}
+                                        className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold flex items-center gap-2"
+                                    >
+                                        <Plus className="w-5 h-5" />
+                                        Add to {selectedMeal}
+                                    </button>
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </div>
                 </div>
 
@@ -466,7 +525,7 @@ const FoodLogApp = () => {
                                         <div className="flex-1">
                                             <p className="font-semibold text-gray-800">{entry.foodName}</p>
                                             <p className="text-sm text-gray-600">
-                                                {entry.amount} {entry.unit}
+                                                {entry.amount} {entry.unit} ({entry.amount * entry.servingSize}g)
                                             </p>
                                         </div>
 
